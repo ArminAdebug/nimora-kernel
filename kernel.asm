@@ -9,8 +9,6 @@ start:
 
     mov edi, 0xB8000
 
-    mov edx, 10
-
 .loop:
 
     call get_key
@@ -27,22 +25,23 @@ start:
     add ecx, 6
     mov [cursor], ecx
 
-    dec edx
-    test edx, edx
-    jnz .loop
 
-    jmp hang
+    jmp .loop
 
 ; out key = eax
 get_key:
     in al, 0x64
+
     test al, 1
     jz get_key
 
     test al, 0x20
     jnz get_key
 
-    in al, 0x64
+    in al, 0x60
+    test al, 0x80
+    jnz get_key
+
     movzx eax, al
 
     ret
