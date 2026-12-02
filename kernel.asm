@@ -15,20 +15,18 @@ start:
 
     mov ecx, [cursor]
 
-    mov word [edi + ecx * 2 + 0], 0x0F48
-    mov word [edi + ecx * 2 + 2], 0x0F65
-    mov word [edi + ecx * 2 + 4], 0x0F6C
-    mov word [edi + ecx * 2 + 6], 0x0F6C
-    mov word [edi + ecx * 2 + 8], 0x0F6F
-    mov word [edi + ecx * 2 + 10], 0x0F21
+    mov ah, [COLOR]
 
-    add ecx, 6
+    mov word [edi + ecx * 2 + 0], ax
+
+
+    add ecx, 1
     mov [cursor], ecx
 
 
     jmp .loop
 
-; out key = eax
+; out key = ax
 get_key:
     in al, 0x64
 
@@ -42,7 +40,12 @@ get_key:
     test al, 0x80
     jnz get_key
 
-    movzx eax, al
+    movzx ebx, al
+
+    cmp ebx, 0x3F
+    ja get_key
+
+    movzx ax, byte [PS2_set1_table + ebx]
 
     ret
 
@@ -51,5 +54,23 @@ hang:
     jmp hang
 
 cursor dq 0
+
+COLOR db 0x0F
+
+
+
+PS2_set1_table:
+    db 0, 0, "1", "2", "3", "4", "5", "6"
+    db "7", "8", "9", "0", "-", "=", 0, 0
+
+    db "q", "w", "e", "r", "t", "y", "u", "i"
+    db "o", "p", "[", "]", 0, 0, "a", "s"
+
+    db "d", "f", "g", "h", "j", "k", "l", ";"
+    db "'", "`", 0, "\", "z", "x", "c", "v"
+
+    db "b", "n", "m", ",", ".", "/", 0, "*"
+    db 0, " ", 0, 0, 0, 0, 0, 0
+
 
 times 512 - ($ - $$) db 0
