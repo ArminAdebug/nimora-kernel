@@ -15,7 +15,7 @@
 bits 16                         ; the CPU starts in 16-bit real mode
 org 0x7C00                      ; the BIOS puts us at 0x7C00, so addresses are relative to it
 
-%include "config.inc"
+%include "include\config.inc"
 
 CODE_SEL    equ 0x08            ; selector of the code segment (2nd GDT entry)
 DATA_SEL    equ 0x10            ; selector of the data segment (3rd GDT entry)

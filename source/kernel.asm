@@ -1,6 +1,7 @@
+%include "include\config.inc"
 
-bits 32
-org 0x10000
+bits 32 ; protected mode 32 bits
+org KERNEL_ADDR
 
 start:
     mov ax, 0x10
@@ -17,7 +18,7 @@ start:
 
     mov ah, [COLOR]
 
-    mov word [edi + ecx * 2 + 0], ax
+    mov word [edi + ecx * 2], ax
 
 
     add ecx, 1
@@ -42,7 +43,7 @@ get_key:
 
     movzx ebx, al
 
-    cmp ebx, 0x3F
+    cmp ebx, 0x3F ; 0x3F: tables max address
     ja get_key
 
     movzx ax, byte [PS2_set1_table + ebx]
@@ -55,7 +56,7 @@ hang:
 
 cursor dq 0
 
-COLOR db 0x0F
+COLOR db 0x0F ; black background with white text
 
 
 
