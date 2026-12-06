@@ -3,6 +3,9 @@
 bits 32 ; protected mode 32 bits
 org KERNEL_ADDR
 
+
+
+
 start:
     mov ax, 0x10
     mov ds, ax
@@ -14,64 +17,115 @@ start:
 
     call get_key
 
-    mov ecx, [cursor]
-
-    mov ah, [COLOR]
-
-    mov word [edi + ecx * 2], ax
-
-
-    add ecx, 1
-    mov [cursor], ecx
-
+    call write_key
 
     jmp .loop
 
-; out key = ax
-get_key:
-    in al, 0x64
+%include "source\keyboard.asm"
 
-    test al, 1
-    jz get_key
+; input = cursor : location, color : text and background color, ax : ascii key | escape sequense
+write_key:
 
-    test al, 0x20
-    jnz get_key
+    mov si, ax
+    mov ecx, [cursor]
 
-    in al, 0x60
-    test al, 0x80
-    jnz get_key
+    push ebx
+    push edx
+    push si
 
-    movzx ebx, al
+    mov ah, [COLOR]
 
-    cmp ebx, 0x3F ; 0x3F: tables max address
-    ja get_key
+    xor ebx, ebx
 
-    movzx ax, byte [PS2_set1_table + ebx]
+.check:
+
+    ;lea edx, [jump_table+ebx*2]
+
+    ;cmp si, [special_keys+ebx*2]
+    ;je .found
+
+    ;add ebx, 1
+
+    ;cmp ebx, 5
+    ;js .check
+
+    test ax, ax
+    jz write_key_done
+
+    mov word [edi + ecx * 2], ax
+    inc ecx
+
+    jmp write_key_done
+
+.found:
+    jmp edx
+
+KEY_BACKSPACE_case:
+    sub ecx, 2
+
+    mov word [edi + ecx * 2], ' '
+    add ecx, 1
+
+    jmp write_key_done
+
+KEY_TAB_case:
+
+    push edx
+
+    xor edx, edx
+    mov edx, TAB_SIZE
+
+.loop:
+
+    mov word [edi + ecx * 2], ' '
+    inc ecx
+    dec edx
+    test edx, edx
+    jnz .loop
+
+    pop edx
+
+    jmp write_key_done
+
+
+KEY_ENTER_case:
+
+    add ecx, 160 ; new line
+
+    jmp write_key_done
+
+KEY_ESCAPE_case:
+
+    ;TODO: shutdown kernel by Escape
+
+    jmp write_key_done
+
+KEY_DEL_case:
+
+    ;TODO: add delete and shift buffer back
+
+    jmp write_key_done
+
+write_key_done:
+    pop ebx
+    pop edx
+
+    mov [cursor], ecx
 
     ret
 
-hang:
-    hlt
-    jmp hang
+special_keys:
+    dd KEY_BACKSPACE, KEY_TAB, KEY_ENTER, KEY_ESCAPE, KEY_DEL
 
-cursor dq 0
+jump_table:
+    dd KEY_BACKSPACE_case, KEY_TAB_case, KEY_ENTER_case, KEY_ESCAPE_case, KEY_DEL_case
+
+
+
+cursor dd 0
 
 COLOR db 0x0F ; black background with white text
 
-
-
-PS2_set1_table:
-    db 0, 0, "1", "2", "3", "4", "5", "6"
-    db "7", "8", "9", "0", "-", "=", 0, 0
-
-    db "q", "w", "e", "r", "t", "y", "u", "i"
-    db "o", "p", "[", "]", 0, 0, "a", "s"
-
-    db "d", "f", "g", "h", "j", "k", "l", ";"
-    db "'", "`", 0, "\", "z", "x", "c", "v"
-
-    db "b", "n", "m", ",", ".", "/", 0, "*"
-    db 0, " ", 0, 0, 0, 0, 0, 0
 
 
 times 512 - ($ - $$) db 0

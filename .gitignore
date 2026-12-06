@@ -37,6 +37,7 @@ x86/
 [Oo]bj/
 
 qemu_test
+notes
 
 # -----------------------------------------------------------------------------
 # Compiled objects, libraries and executables
